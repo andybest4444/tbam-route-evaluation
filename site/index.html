@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#123c3b">
+    <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTJiM2IiLz48cGF0aCBkPSJNMTMgNDQgMjggMTdsOSAxNyA3LTEwIDggMjBaIiBmaWxsPSIjZmZmIi8+PC9zdmc+">
+    <title>Team Route Evaluation</title>
+    <link rel="stylesheet" href="styles.css?v=20261209a">
+    <script src="render.js?v=20261209a" defer></script>
+    <script src="app.js?v=20261209a" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <strong data-i18n="title"></strong>
+      </div>
+      <div class="top-actions">
+        <span class="chip hidden" id="who"></span>
+        <button class="link-button hidden" id="btn-backup" type="button" data-i18n="backup"></button>
+        <button class="link-button" id="btn-lang" type="button"></button>
+      </div>
+    </header>
+
+    <main>
+      <section class="view active" id="view-loading" aria-live="polite">
+        <p class="center-note" data-i18n="loading"></p>
+      </section>
+
+      <section class="view" id="view-error">
+        <div class="card narrow">
+          <h1 data-i18n="errorTitle"></h1>
+          <p id="error-text"></p>
+        </div>
+      </section>
+
+      <section class="view" id="view-start">
+        <div class="two-col">
+          <div class="intro">
+            <h1 data-i18n="startTitle"></h1>
+            <p class="lead" data-i18n="startLead"></p>
+            <blockquote class="directive" id="start-directive"></blockquote>
+            <ul class="facts">
+              <li id="fact-items"></li>
+              <li id="fact-time"></li>
+              <li data-i18n="factResume"></li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="resume-box hidden" id="resume-box">
+              <h2 class="notice-title" data-i18n="savedTitle"></h2>
+              <ul class="saved-list" id="saved-list"></ul>
+            </div>
+            <form id="start-form" novalidate>
+              <h2 class="notice-title hidden" id="new-title" data-i18n="newTitle"></h2>
+              <label class="field">
+                <span data-i18n="nameLabel"></span>
+                <input id="name-input" maxlength="32" autocomplete="off" spellcheck="false">
+                <small data-i18n="nameHint"></small>
+              </label>
+              <h2 class="notice-title" data-i18n="noticeTitle"></h2>
+              <div class="notice-text" id="notice-text" tabindex="0"></div>
+              <label class="check">
+                <input type="checkbox" id="consent">
+                <span data-i18n="consent"></span>
+              </label>
+              <p class="form-error hidden" id="start-error" role="alert"></p>
+              <button class="primary wide" id="btn-start" type="submit" data-i18n="continue"></button>
+            </form>
+            <div class="restore">
+              <button class="link-button small" id="btn-restore" type="button" data-i18n="restore"></button>
+              <input type="file" id="restore-file" accept="application/json,.json" hidden>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-guide">
+        <h1 data-i18n="guideTitle"></h1>
+        <div class="guide-grid">
+          <div class="card">
+            <h2 data-i18n="guideReadTitle"></h2>
+            <ol class="guide-list" id="guide-read"></ol>
+          </div>
+          <div class="card">
+            <h2 data-i18n="guideJudgeTitle"></h2>
+            <p data-i18n="guideJudge"></p>
+            <blockquote class="directive" id="guide-directive"></blockquote>
+            <button class="primary wide" id="btn-practice" type="button" data-i18n="guideGo"></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-rate">
+        <div class="rate-top">
+          <button class="secondary" id="btn-prev" type="button" data-i18n="prev"></button>
+          <div class="progress">
+            <strong id="rate-count"></strong>
+            <div class="bar"><span id="rate-bar"></span></div>
+          </div>
+          <span class="badge hidden" id="practice-badge" data-i18n="practiceBadge"></span>
+        </div>
+
+        <div class="directive-strip">
+          <span data-i18n="directiveLabel"></span>
+          <p id="rate-directive"></p>
+        </div>
+
+        <div class="legend" id="legend"></div>
+
+        <div class="stage">
+          <article class="route">
+            <header><span class="route-badge">A</span><strong data-i18n="routeA"></strong></header>
+            <canvas id="canvas-a" role="img"></canvas>
+          </article>
+          <article class="route">
+            <header><span class="route-badge b">B</span><strong data-i18n="routeB"></strong></header>
+            <canvas id="canvas-b" role="img"></canvas>
+          </article>
+        </div>
+
+        <div class="playback">
+          <button class="secondary" id="btn-play" type="button"></button>
+          <input type="range" id="slider" min="0" max="1" step="1" value="0" aria-label="step">
+          <span class="step-label" id="step-label"></span>
+          <button class="secondary" id="btn-full" type="button" data-i18n="fullRoute"></button>
+        </div>
+        <p class="marks-note" id="marks-note"></p>
+
+        <form class="choice" id="choice-form" novalidate>
+          <h2 data-i18n="question"></h2>
+          <div class="choices" role="radiogroup">
+            <label class="choice-card">
+              <input type="radio" name="choice" value="A">
+              <span><strong>A</strong><em data-i18n="chooseA"></em></span>
+            </label>
+            <label class="choice-card">
+              <input type="radio" name="choice" value="tie">
+              <span><strong>=</strong><em data-i18n="chooseTie"></em></span>
+            </label>
+            <label class="choice-card">
+              <input type="radio" name="choice" value="B">
+              <span><strong>B</strong><em data-i18n="chooseB"></em></span>
+            </label>
+          </div>
+          <div class="submit-row">
+            <span class="hint" data-i18n="keysHint"></span>
+            <button class="primary" id="btn-submit" type="submit" data-i18n="submit"></button>
+          </div>
+        </form>
+      </section>
+
+      <section class="view" id="view-done">
+        <div class="card narrow">
+          <h1 data-i18n="doneTitle"></h1>
+          <p id="done-text"></p>
+          <button class="primary wide" id="btn-download" type="button" data-i18n="download"></button>
+          <p data-i18n="doneSend"></p>
+          <p class="done-links">
+            <button class="link-button" id="btn-review" type="button" data-i18n="review"></button>
+            <button class="link-button" id="btn-home" type="button" data-i18n="backHome"></button>
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast-region" id="toast-region" aria-live="polite"></div>
+  </body>
+</html>
