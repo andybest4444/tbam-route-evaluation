@@ -4,6 +4,8 @@ Static pages for a small, blinded evaluation of team routes. Each item shows two
 routes on the same map and asks which one follows the task instruction better overall, or
 whether they are tied.
 
+The pages are served at https://andybest4444.github.io/tbam-route-evaluation/.
+
 The pages keep answers in the participant's browser only. Nothing is uploaded; each
 participant downloads a result file and returns it to the study coordinator.
 
