@@ -7,6 +7,9 @@
 
   const STORAGE_PREFIX = "tbam-route-pairs-2";
   const RESULT_SCHEMA = "tbam.route_pairs_result.v3";
+  // Recorded with every new participant: which version of the page they started on.
+  // "20261209b" is the first version whose start page explains the demands with examples.
+  const PAGE_VERSION = "20261209b";
   const PLAY_INTERVAL_MS = 280;
 
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -25,6 +28,49 @@
       factItems: "共 {n} 道题，每道题只做一次选择。",
       factTime: "全部完成大约需要 {lo} 到 {hi} 分钟，可以分多次做。",
       factResume: "进度保存在当前浏览器里；请始终用同一台设备、同一个浏览器打开这个页面。",
+      startNext: "请先看下面的说明和例子，然后在本页底部填写化名开始。",
+      startFormTitle: "开始评判",
+      explainTitle: "怎样的路线算好，怎样的算差",
+      explainLead: "任务指令里有五条要求。下面逐条说明，每条配一组示意图：左边的路线符合这条要求，右边的不符合。示意图是为说明专门画的小地图，每组只画出与这条要求有关的一张图；两条路线只在这一条要求上不同，其余方面相同。",
+      explainPaths: "三种颜色的线：三名队员各自的路径",
+      explainMarks: "带数字的圆点：相同的数字是同一时刻的位置",
+      explainCover: "掩体图：浅色是暴露区域，深绿色是隐蔽区域",
+      explainHeight: "高程图：蓝色低，浅色高",
+      exampleMeets: "✓ 符合",
+      exampleFails: "✗ 不符合",
+      examples: [
+        {
+          title: "高效到达目标",
+          rule: "三名队员都应当尽快到达目标：走较短的路，不绕远，不在原地停留。",
+          note: "左边 12 步到达。右边先走到底边再折回来，16 步才到达。",
+        },
+        {
+          title: "避免不必要的升降",
+          rule: "上坡和下坡都算升降。有平路可走时应当走平路；只有翻过去才能到达目标时，升降不算不必要。",
+          note: "两条路线一样长。左边沿平地绕过高地；右边翻过高地，先上坡再下坡。",
+        },
+        {
+          title: "优先利用掩体",
+          rule: "附近有隐蔽区域可走时，路线应当尽量走在隐蔽区域里，少走暴露区域。",
+          note: "两条路线一样长。左边全程走在隐蔽区域里；右边大部分时间走在暴露区域。",
+        },
+        {
+          title: "在暴露区域保持分散",
+          rule: "走在暴露区域时，三名队员在同一时刻应当彼此隔开，不要挤在同一格里，也不要紧挨着走。看相同数字的圆点之间隔得远不远。",
+          note: "整张图都是暴露区域。左边三名队员分三路走，彼此隔开；右边三人一直在同一格里。",
+        },
+        {
+          title: "在隐蔽区域聚集",
+          rule: "走在隐蔽区域时，三名队员应当靠在一起走，不要分开各走各的。",
+          note: "整张图都是隐蔽区域。左边三人一直在一起；右边三人分三路走。这两条路线与上一组相同，只是地图从暴露换成了隐蔽，所以符合要求的那一条正好换了过来。",
+        },
+      ],
+      closingTitle: "正式题目里怎么判断",
+      closing: [
+        "正式题目的地图更大，每条路线同时画出高程图和掩体图。",
+        "正式题目的两条路线不是为说明而画的，常常各有长短，比如一条少走两步，另一条暴露得更少。这种情况没有标准答案，请按你对任务指令的理解整体权衡。",
+        "每道题只问哪一条路线整体更好，不需要分项打分。两条整体相当时选平局。",
+      ],
       nameLabel: "化名",
       nameHint: "不要使用真实姓名、邮箱或学号。",
       noticeTitle: "参与说明",
@@ -112,6 +158,49 @@
       factItems: "{n} items, one choice per item.",
       factTime: "The whole set takes about {lo}–{hi} minutes and can be done in several sessions.",
       factResume: "Progress is saved in this browser; always open this page on the same device and browser.",
+      startNext: "Please read the explanation and the examples below first, then start at the bottom of this page.",
+      startFormTitle: "Start the evaluation",
+      explainTitle: "What makes a route good or bad",
+      explainLead: "The task instruction makes five demands. Each one is explained below with a pair of schematic pictures: the route on the left meets the demand, the route on the right does not. The pictures are small maps drawn for this explanation, and each pair shows only the one map that matters for the demand. The two routes of a pair differ in that one respect only.",
+      explainPaths: "three coloured lines: the paths of the three agents",
+      explainMarks: "numbered dots: equal numbers are positions at the same moment",
+      explainCover: "cover map: pale is exposed, dark green is concealed",
+      explainHeight: "elevation map: blue is low, pale is high",
+      exampleMeets: "✓ meets the demand",
+      exampleFails: "✗ does not",
+      examples: [
+        {
+          title: "Reach the goal efficiently",
+          rule: "All three agents should reach the goal quickly: take a short way, make no detour, and do not wait in place.",
+          note: "Left: arrives in 12 steps. Right: goes down to the bottom edge and back up, and needs 16 steps.",
+        },
+        {
+          title: "Avoid unnecessary elevation change",
+          rule: "Going uphill and going downhill both count. Where a level way exists, the route should take it; a climb that is the only way to the goal is not unnecessary.",
+          note: "Both routes have the same length. Left: stays on level ground around the hill. Right: goes over the hill, up and then down.",
+        },
+        {
+          title: "Prefer concealed cells",
+          rule: "Where concealed cells are available nearby, the route should stay on them as much as possible and use few exposed cells.",
+          note: "Both routes have the same length. Left: on concealed cells all the way. Right: on exposed cells most of the time.",
+        },
+        {
+          title: "Maintain separation while exposed",
+          rule: "On exposed cells the three agents should be apart from each other at the same moment, not on the same cell and not right next to each other. Look at how far apart the dots with the same number are.",
+          note: "The whole map is exposed. Left: the three agents take three separate ways. Right: the three are on the same cell all the time.",
+        },
+        {
+          title: "Gather while concealed",
+          rule: "On concealed cells the three agents should walk close together, not each on a separate way.",
+          note: "The whole map is concealed. Left: the three stay together. Right: the three take three separate ways. These are the same two routes as in the previous pair; only the map changed from exposed to concealed, so the route that meets the demand is now the other one.",
+        },
+      ],
+      closingTitle: "How to judge the real items",
+      closing: [
+        "The real items use larger maps, and each route is drawn on both the elevation map and the cover map.",
+        "The two routes of a real item were not drawn for explanation and often each have strengths, for example one needs two steps fewer and the other is less exposed. Such cases have no set answer; weigh them as a whole by your own reading of the task instruction.",
+        "Each item only asks which route is better overall; you do not score separate aspects. If the two are equally good overall, choose Tie.",
+      ],
       nameLabel: "Pseudonym",
       nameHint: "Do not use your real name, email address, or ID number.",
       noticeTitle: "Participation notice",
@@ -364,6 +453,7 @@
       li.textContent = line;
       return li;
     }));
+    renderExplain();
     if (state.study) {
       const directive = state.study.directive[state.lang];
       $("#start-directive").textContent = directive;
@@ -428,6 +518,87 @@
     return wrapper.firstChild;
   }
 
+  const ICON_START = '<rect x="3" y="3" width="14" height="14" fill="#fff" stroke="#000" stroke-width="2"/>';
+  const ICON_GOAL = '<polygon points="10,1.5 12.4,7.2 18.6,7.6 13.8,11.6 15.4,17.7 10,14.3 4.6,17.7 6.2,11.6 1.4,7.6 7.6,7.2" fill="#ffcd00" stroke="#101010" stroke-width="1.3"/>';
+
+  function legendEntry(markup, label) {
+    const span = document.createElement("span");
+    span.append(svgIcon(markup), document.createTextNode(label));
+    return span;
+  }
+
+  /* Explanation on the start page: one card for each demand of the task instruction, with a
+   * pair of schematic routes (examples.js), and a closing card on how to judge real items. */
+  function renderExplain() {
+    const colours = window.RouteRender.AGENT_COLORS;
+    const rgb = (values) => `rgb(${values.join(",")})`;
+    const cover = window.RouteRender.PALETTES.cover;
+    const height = window.RouteRender.PALETTES.height;
+    const stops = height.map((values, index) =>
+      `<stop offset="${index / (height.length - 1)}" stop-color="${rgb(values)}"/>`).join("");
+    $("#explain-legend").replaceChildren(
+      legendEntry(colours.slice(0, 3).map((colour, index) =>
+        `<line x1="2" y1="${5 + index * 5}" x2="18" y2="${5 + index * 5}" stroke="${colour}" stroke-width="2.6" stroke-linecap="round"/>`).join(""),
+        t("explainPaths")),
+      legendEntry(ICON_START, t("legendStart")),
+      legendEntry(ICON_GOAL, t("legendGoal")),
+      legendEntry('<circle cx="10" cy="10" r="7" fill="#5b6672" stroke="#fff" stroke-width="1.5"/>' +
+        '<text x="10" y="13.6" font-size="10" font-weight="700" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif">2</text>',
+        t("explainMarks")),
+      legendEntry(`<rect x="1.5" y="4" width="8.5" height="12" fill="${rgb(cover[0])}"/>` +
+        `<rect x="10" y="4" width="8.5" height="12" fill="${rgb(cover[cover.length - 1])}"/>` +
+        '<rect x="1.5" y="4" width="17" height="12" fill="none" stroke="#333" stroke-width="1"/>', t("explainCover")),
+      legendEntry(`<defs><linearGradient id="explain-height-scale">${stops}</linearGradient></defs>` +
+        '<rect x="1.5" y="4" width="17" height="12" fill="url(#explain-height-scale)" stroke="#333" stroke-width="1"/>', t("explainHeight")),
+    );
+
+    const labels = canvasLabels();
+    const texts = STR[state.lang].examples;
+    const cards = window.RouteExamples.map((example, index) => {
+      const text = texts[index];
+      const card = document.createElement("article");
+      card.className = "example-card";
+      const title = document.createElement("h3");
+      const number = document.createElement("span");
+      number.className = "example-number";
+      number.textContent = String(index + 1);
+      title.append(number, document.createTextNode(text.title));
+      const rule = document.createElement("p");
+      rule.textContent = text.rule;
+      const pair = document.createElement("div");
+      pair.className = "example-pair";
+      for (const [arm, label] of [["meets", t("exampleMeets")], ["fails", t("exampleFails")]]) {
+        const figure = document.createElement("figure");
+        figure.className = `example-figure ${arm}`;
+        const caption = document.createElement("figcaption");
+        caption.textContent = label;
+        const canvas = document.createElement("canvas");
+        canvas.setAttribute("role", "img");
+        canvas.setAttribute("aria-label", `${text.title} ${label}`);
+        window.RouteRender.drawExample(canvas, example, arm, labels);
+        figure.append(caption, canvas);
+        pair.append(figure);
+      }
+      const note = document.createElement("p");
+      note.className = "example-note";
+      note.textContent = text.note;
+      card.append(title, rule, pair, note);
+      return card;
+    });
+    const closing = document.createElement("article");
+    closing.className = "example-card closing";
+    const closingTitle = document.createElement("h3");
+    closingTitle.textContent = t("closingTitle");
+    const closingList = document.createElement("ul");
+    closingList.append(...STR[state.lang].closing.map((line) => {
+      const li = document.createElement("li");
+      li.textContent = line;
+      return li;
+    }));
+    closing.append(closingTitle, closingList);
+    $("#example-grid").replaceChildren(...cards, closing);
+  }
+
   function buildLegend() {
     const legend = $("#legend");
     const entries = [];
@@ -439,15 +610,11 @@
         t("legendAgent", { i: agent + 1 }),
       ]);
     }
-    entries.push(['<rect x="3" y="3" width="14" height="14" fill="#fff" stroke="#000" stroke-width="2"/>', t("legendStart")]);
-    entries.push(['<polygon points="10,1.5 12.4,7.2 18.6,7.6 13.8,11.6 15.4,17.7 10,14.3 4.6,17.7 6.2,11.6 1.4,7.6 7.6,7.2" fill="#ffcd00" stroke="#101010" stroke-width="1.3"/>', t("legendGoal")]);
+    entries.push([ICON_START, t("legendStart")]);
+    entries.push([ICON_GOAL, t("legendGoal")]);
     entries.push(['<circle cx="10" cy="10" r="7" fill="#5b6672" stroke="#fff" stroke-width="1.5"/>' +
       '<text x="10" y="13.6" font-size="10" font-weight="700" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif">3</text>', t("legendMark")]);
-    legend.replaceChildren(...entries.map(([markup, label]) => {
-      const span = document.createElement("span");
-      span.append(svgIcon(markup), document.createTextNode(label));
-      return span;
-    }));
+    legend.replaceChildren(...entries.map(([markup, label]) => legendEntry(markup, label)));
   }
 
   /* ---------- rating ---------- */
@@ -653,6 +820,7 @@
       participant_id: store.participant_id,
       order_index: store.order_index,
       name: store.name,
+      page_version: store.page_version || null, // null: started before the start page had examples
       language: state.lang,
       created_utc: store.created_utc,
       consent_utc: store.consent_utc,
@@ -691,6 +859,7 @@
           participant_id: payload.participant_id,
           order_index: payload.order_index,
           name: String(payload.name || "rater").slice(0, 32),
+          page_version: typeof payload.page_version === "string" ? payload.page_version.slice(0, 16) : undefined,
           created_utc: payload.created_utc || nowIso(),
           consent_utc: payload.consent_utc || nowIso(),
           practice_done: Boolean(payload.practice_done),
@@ -747,6 +916,7 @@
       participant_id: randomId(),
       order_index: drawOrderIndex(),
       name,
+      page_version: PAGE_VERSION,
       created_utc: stamp,
       consent_utc: stamp,
       practice_done: false,

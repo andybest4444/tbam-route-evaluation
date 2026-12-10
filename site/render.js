@@ -4,6 +4,8 @@
  * pair, so they are the same steps for both routes. Paths of different agents are drawn
  * side by side so that agents on the same cells remain visible. A step view shows every
  * agent's position at one chosen step.
+ *
+ * drawExample draws one small map with one route for the explanation on the start page.
  */
 (function () {
   "use strict";
@@ -30,14 +32,15 @@
     return `rgb(${rgb.join(",")})`;
   }
 
-  function geometry(map) {
+  /* size: side of the square grid in canvas units; top: its upper edge. */
+  function geometry(map, size = GRID, top = GRID_Y) {
     const rows = map.height.length;
     const columns = map.height[0].length;
-    return { rows, columns, cell: GRID / columns, cellH: GRID / rows };
+    return { rows, columns, cell: size / columns, cellH: size / rows, size, top };
   }
 
   function cellCenter(gridX, position, g) {
-    return [gridX + (position[1] + 0.5) * g.cell, GRID_Y + (position[0] + 0.5) * g.cellH];
+    return [gridX + (position[1] + 0.5) * g.cell, g.top + (position[0] + 0.5) * g.cellH];
   }
 
   /* Last step of a route (all agents at the goal). */
@@ -51,10 +54,10 @@
   }
 
   /* Six time steps spread evenly from 0 to the last step; duplicates removed for very short routes. */
-  function markTimes(steps) {
+  function markTimes(steps, count = 6) {
     const times = [];
-    for (let index = 0; index < 6; index += 1) {
-      const time = Math.round((steps * index) / 5);
+    for (let index = 0; index < count; index += 1) {
+      const time = Math.round((steps * index) / (count - 1));
       if (!times.includes(time)) times.push(time);
     }
     return times;
@@ -125,50 +128,51 @@
   function drawMapPanel(ctx, values, gridX, kind, g, labels) {
     const palette = PALETTES[kind];
     ctx.fillStyle = "#141414";
-    ctx.font = "700 21px system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif";
+    ctx.font = `700 ${g.compact ? 16 : 21}px system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif`;
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
-    ctx.fillText(kind === "height" ? labels.elevation : labels.cover, gridX, GRID_Y - 12);
+    ctx.fillText(kind === "height" ? labels.elevation : labels.cover, gridX, g.top - (g.compact ? 9 : 12));
     for (let row = 0; row < g.rows; row += 1) {
       for (let column = 0; column < g.columns; column += 1) {
         const value = Number(values[row][column]);
         ctx.fillStyle = interpolateColor(palette, kind === "height" ? value / HEIGHT_MAX : value);
-        ctx.fillRect(gridX + column * g.cell, GRID_Y + row * g.cellH, g.cell + 0.5, g.cellH + 0.5);
+        ctx.fillRect(gridX + column * g.cell, g.top + row * g.cellH, g.cell + 0.5, g.cellH + 0.5);
       }
     }
     ctx.strokeStyle = "rgba(35, 35, 35, 0.5)";
     ctx.lineWidth = 1;
     for (let offset = 1; offset < g.rows; offset += 1) {
-      const y = GRID_Y + offset * g.cellH;
+      const y = g.top + offset * g.cellH;
       ctx.beginPath();
       ctx.moveTo(gridX, y);
-      ctx.lineTo(gridX + GRID, y);
+      ctx.lineTo(gridX + g.size, y);
       ctx.stroke();
     }
     for (let offset = 1; offset < g.columns; offset += 1) {
       const x = gridX + offset * g.cell;
       ctx.beginPath();
-      ctx.moveTo(x, GRID_Y);
-      ctx.lineTo(x, GRID_Y + GRID);
+      ctx.moveTo(x, g.top);
+      ctx.lineTo(x, g.top + g.size);
       ctx.stroke();
     }
     ctx.strokeStyle = "#080808";
     ctx.lineWidth = 2;
-    ctx.strokeRect(gridX, GRID_Y, GRID, GRID);
+    ctx.strokeRect(gridX, g.top, g.size, g.size);
+    if (g.compact) return; // the examples share one legend instead of a colour bar under each map
 
-    const barY = GRID_Y + GRID + 12;
-    for (let pixel = 0; pixel < GRID; pixel += 2) {
-      ctx.fillStyle = interpolateColor(palette, pixel / (GRID - 1));
+    const barY = g.top + g.size + 12;
+    for (let pixel = 0; pixel < g.size; pixel += 2) {
+      ctx.fillStyle = interpolateColor(palette, pixel / (g.size - 1));
       ctx.fillRect(gridX + pixel, barY, 2, 12);
     }
     ctx.strokeStyle = "#282828";
     ctx.lineWidth = 1;
-    ctx.strokeRect(gridX, barY, GRID, 12);
+    ctx.strokeRect(gridX, barY, g.size, 12);
     ctx.fillStyle = "#202020";
     ctx.font = "17px system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif";
     ctx.fillText(kind === "height" ? labels.low : labels.exposed, gridX, barY + 31);
     ctx.textAlign = "right";
-    ctx.fillText(kind === "height" ? labels.high : labels.concealed, gridX + GRID, barY + 31);
+    ctx.fillText(kind === "height" ? labels.high : labels.concealed, gridX + g.size, barY + 31);
     ctx.textAlign = "left";
   }
 
@@ -301,5 +305,35 @@
     }
   }
 
-  window.RouteRender = { draw, pairSteps, markTimes, AGENT_COLORS };
+  /* One small map with one route, for the explanation on the start page. `example.panel`
+   * says which map is shown ("height" or "cover"); as in the items, time marks are drawn on
+   * the cover map only. */
+  const EXAMPLE = { size: 300, pad: 8, top: 30, marks: 5 };
+  const EXAMPLE_WIDTH = EXAMPLE.size + 2 * EXAMPLE.pad;
+  const EXAMPLE_HEIGHT = EXAMPLE.top + EXAMPLE.size + EXAMPLE.pad;
+
+  function drawExample(canvas, example, arm, labels) {
+    const ratio = 2;
+    if (canvas.width !== EXAMPLE_WIDTH * ratio || canvas.height !== EXAMPLE_HEIGHT * ratio) {
+      canvas.width = EXAMPLE_WIDTH * ratio;
+      canvas.height = EXAMPLE_HEIGHT * ratio;
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.fillStyle = "#f8f8f6";
+    ctx.fillRect(0, 0, EXAMPLE_WIDTH, EXAMPLE_HEIGHT);
+    const route = example.routes[arm];
+    const g = geometry(example.map, EXAMPLE.size, EXAMPLE.top);
+    g.compact = true;
+    const kind = example.panel === "height" ? "height" : "cover";
+    drawMapPanel(ctx, example.map[kind], EXAMPLE.pad, kind, g, labels);
+    drawPaths(ctx, EXAMPLE.pad, route, g, lastStep(route), 1);
+    drawStartGoal(ctx, EXAMPLE.pad, example.map, g);
+    if (kind === "cover") {
+      const steps = Math.max(...Object.values(example.routes).map(lastStep));
+      drawTimeMarks(ctx, EXAMPLE.pad, route, example.map, g, markTimes(steps, EXAMPLE.marks));
+    }
+  }
+
+  window.RouteRender = { draw, drawExample, pairSteps, markTimes, AGENT_COLORS, PALETTES };
 })();

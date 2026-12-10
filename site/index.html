@@ -10,9 +10,10 @@
     <meta name="theme-color" content="#123c3b">
     <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTJiM2IiLz48cGF0aCBkPSJNMTMgNDQgMjggMTdsOSAxNyA3LTEwIDggMjBaIiBmaWxsPSIjZmZmIi8+PC9zdmc+">
     <title>Team Route Evaluation</title>
-    <link rel="stylesheet" href="styles.css?v=20261209a">
-    <script src="render.js?v=20261209a" defer></script>
-    <script src="app.js?v=20261209a" defer></script>
+    <link rel="stylesheet" href="styles.css?v=20261209b">
+    <script src="render.js?v=20261209b" defer></script>
+    <script src="examples.js?v=20261209b" defer></script>
+    <script src="app.js?v=20261209b" defer></script>
   </head>
   <body>
     <header class="topbar">
@@ -45,37 +46,51 @@
             <h1 data-i18n="startTitle"></h1>
             <p class="lead" data-i18n="startLead"></p>
             <blockquote class="directive" id="start-directive"></blockquote>
-            <ul class="facts">
-              <li id="fact-items"></li>
-              <li id="fact-time"></li>
-              <li data-i18n="factResume"></li>
-            </ul>
+            <p class="next-hint" data-i18n="startNext"></p>
           </div>
-          <div class="card">
+          <div class="side">
+            <div class="card">
+              <ul class="facts">
+                <li id="fact-items"></li>
+                <li id="fact-time"></li>
+                <li data-i18n="factResume"></li>
+              </ul>
+            </div>
             <div class="resume-box hidden" id="resume-box">
               <h2 class="notice-title" data-i18n="savedTitle"></h2>
               <ul class="saved-list" id="saved-list"></ul>
             </div>
-            <form id="start-form" novalidate>
-              <h2 class="notice-title hidden" id="new-title" data-i18n="newTitle"></h2>
-              <label class="field">
-                <span data-i18n="nameLabel"></span>
-                <input id="name-input" maxlength="32" autocomplete="off" spellcheck="false">
-                <small data-i18n="nameHint"></small>
-              </label>
-              <h2 class="notice-title" data-i18n="noticeTitle"></h2>
-              <div class="notice-text" id="notice-text" tabindex="0"></div>
-              <label class="check">
-                <input type="checkbox" id="consent">
-                <span data-i18n="consent"></span>
-              </label>
-              <p class="form-error hidden" id="start-error" role="alert"></p>
-              <button class="primary wide" id="btn-start" type="submit" data-i18n="continue"></button>
-            </form>
-            <div class="restore">
-              <button class="link-button small" id="btn-restore" type="button" data-i18n="restore"></button>
-              <input type="file" id="restore-file" accept="application/json,.json" hidden>
-            </div>
+          </div>
+        </div>
+
+        <div class="explain" id="explain">
+          <h2 data-i18n="explainTitle"></h2>
+          <p class="explain-lead" data-i18n="explainLead"></p>
+          <div class="legend" id="explain-legend"></div>
+          <div class="example-grid" id="example-grid"></div>
+        </div>
+
+        <div class="card start-card">
+          <h2 data-i18n="startFormTitle"></h2>
+          <form id="start-form" novalidate>
+            <h2 class="notice-title hidden" id="new-title" data-i18n="newTitle"></h2>
+            <label class="field">
+              <span data-i18n="nameLabel"></span>
+              <input id="name-input" maxlength="32" autocomplete="off" spellcheck="false">
+              <small data-i18n="nameHint"></small>
+            </label>
+            <h2 class="notice-title" data-i18n="noticeTitle"></h2>
+            <div class="notice-text" id="notice-text" tabindex="0"></div>
+            <label class="check">
+              <input type="checkbox" id="consent">
+              <span data-i18n="consent"></span>
+            </label>
+            <p class="form-error hidden" id="start-error" role="alert"></p>
+            <button class="primary wide" id="btn-start" type="submit" data-i18n="continue"></button>
+          </form>
+          <div class="restore">
+            <button class="link-button small" id="btn-restore" type="button" data-i18n="restore"></button>
+            <input type="file" id="restore-file" accept="application/json,.json" hidden>
           </div>
         </div>
       </section>
